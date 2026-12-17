@@ -210,19 +210,18 @@ body.sw .wrk{grid-template-columns:92px minmax(0,1fr) minmax(340px,460px)}
 <div id="stash" hidden>
 <div id="st-tpl">
 <div class="sb"><h3>แทมเพลต</h3>
-<p class="hint">วางโค้ด HTML ของหน้าตัวอย่างทั้งไฟล์ลงช่องนี้ ระบบจะจำไว้ในเบราว์เซอร์ แล้วใส่ข้อมูลจากฟอร์มทับช่วง SHIP-DATA ให้ตอนกดคัดลอก</p>
 <div class="hint" id="tplbar"></div><button type="button" id="tpt">แสดงช่องเทมเพลต</button>
-<textarea id="tpl" class="code" rows="8" placeholder="วางโค้ดเว็บตัวอย่างทั้งหมดที่นี่" hidden></textarea></div>
+<textarea id="tpl" class="code" rows="8" placeholder="วางโค้ดเทมเพลต" hidden></textarea></div>
 <div class="sb"><h3>วางโค้ดเพื่อโหลดข้อมูลเข้า</h3>
 <label class="f"><span>วางโค้ดทั้งหน้า หรือเฉพาะส่วน SHIP-DATA</span><textarea id="imp" class="code" rows="4"></textarea></label>
 <button id="ib">โหลดเข้าฟอร์ม</button> <button id="rs">ล้างฟอร์มเริ่มใหม่</button></div>
 <div class="sb"><h3>โค้ดข้อมูล</h3><textarea id="out" class="code" rows="14" readonly></textarea></div>
 </div>
 <div id="st-web">
-<div class="sb"><h3>เสียง</h3><p class="hint">เปิด / ปิดเสียงคลิกของหน้านี้</p><button type="button" id="snd" data-nosound><span class="ic">🔊</span> <span>เสียงคลิก</span></button></div>
-<div class="sb"><h3>สลับฝั่ง</h3><p class="hint">สลับตำแหน่งฟอร์มกับพรีวิว (ซ้าย / ขวา)</p><button type="button" id="sw">⇄ สลับฝั่งฟอร์ม / พรีวิว</button></div>
-<div class="sb"><h3>สลับตำแหน่ง OC / Canon</h3><p class="hint">สลับซ้าย–ขวาของ OC / Canon ในหน้าผลลัพธ์ (ฟอร์มไม่เปลี่ยน)</p><button type="button" id="ocsw">⇄ สลับ OC ↔ Canon ในผลลัพธ์</button></div>
-<div class="sb"><h3>สีของเว็บ</h3><p class="hint">เปลี่ยนสีหน้าเว็บ YUME Maker (ไม่กระทบสีของหน้าเพจที่สร้าง) · จำไว้ในเบราว์เซอร์นี้</p>
+<div class="sb"><h3>เสียง</h3><button type="button" id="snd" data-nosound><span class="ic">🔊</span> <span>เสียงคลิก</span></button></div>
+<div class="sb"><h3>สลับฝั่ง</h3><button type="button" id="sw">⇄ สลับฝั่งฟอร์ม / พรีวิว</button></div>
+<div class="sb"><h3>สลับตำแหน่ง OC / Canon</h3><button type="button" id="ocsw">⇄ สลับ OC ↔ Canon ในผลลัพธ์</button></div>
+<div class="sb"><h3>สีของเว็บ</h3>
 <div class="uip" id="uip"></div><div class="uic" id="uic"></div></div>
 </div>
 </div>
@@ -249,19 +248,19 @@ const IF=(o,path,eq)=>Object.assign(o,{if:path,eq});
 const ch0=(p,n)=>{const DF=p+'.powers.devilFruit',Z=o=>IF(o,DF+'.line','zoan');return [
 {t:n+' · ข้อมูลพื้นฐาน',f:[T(p+'.image','รูปตัวละคร (ลิงก์ / Drive)'),
 {t:'voice',k:p+'.voice'},
-RW('1fr 1fr',BIh(p+'.name','ชื่อ','ชื่อเต็ม · แสดงเฉพาะในการ์ดตัวละคร'),BIh(p+'.nick','ชื่อเล่น','แสดงในที่อื่นทั้งหมด · ว่าง = ใช้ชื่อเต็ม')),
-RW('1fr 1fr',BI(p+'.alias','ฉายา'),[T(p+'.status','สถานะ','sel',{o:[['alive','ยังมีชีวิตอยู่'],['dead','เสียชีวิต']]}),T(p+'.statusNote.th','หมายเหตุสถานะ',null,{ph:'หมายเหตุ (ไม่บังคับ)',nl:1})]),
-RW('1fr 1fr',BI(p+'.gender','เพศ'),T(p+'.genderId','เจนเดอร์',null,{ph:'Non-binary',h:'อังกฤษอย่างเดียว เช่น Cisgender / Non-binary'})),
-RW('1.15fr 1fr .75fr',BI(p+'.age','อายุ'),T(p+'.height','ส่วนสูง',null,{ph:'168 cm'}),T(p+'.blood','กรุ๊ปเลือด',null,{ph:'A'})),
+RW('1fr 1fr',BI(p+'.name','ชื่อ'),BI(p+'.nick','ชื่อเล่น')),
+RW('1fr 1fr',BI(p+'.alias','ฉายา'),[T(p+'.status','สถานะ','sel',{o:[['alive','ยังมีชีวิตอยู่'],['dead','เสียชีวิต']]}),T(p+'.statusNote.th','หมายเหตุสถานะ',null,{ph:'ใส่หมายเหตุ',nl:1})]),
+RW('1fr 1fr',BI(p+'.gender','เพศ'),T(p+'.genderId','เจนเดอร์',null,{ph:'ใส่อัตลักษณ์ทางเพศ'})),
+RW('1.15fr 1fr .75fr',BI(p+'.age','อายุ'),T(p+'.height','ส่วนสูง',null,{ph:'ใส่ส่วนสูง'}),T(p+'.blood','กรุ๊ปเลือด',null,{ph:'ใส่กรุ๊ปเลือด'})),
 RW('1fr 1fr',BI(p+'.race','เผ่าพันธุ์')),
 RW('1fr 1fr',BI(p+'.job','อาชีพ'),BI(p+'.affiliation','สังกัด')),
 RW('1fr 1fr',BI(p+'.origin','ถิ่นกำเนิด'),[BI(p+'.residence','ที่อยู่อาศัย'),L(p+'.pastResidence','ที่อยู่อาศัยในอดีต',[BI('place','สถานที่'),T('note','ช่วงเวลา / หมายเหตุ (ไม่บังคับ)')],'เพิ่มที่อยู่เดิม')]),
 RW('.8fr 1.2fr',T(p+'.hair.hex','สีผม','color',{st:1}),BI(p+'.hair.name','ชื่อสีผม')),
 RW('.8fr 1.2fr',T(p+'.eyes.hex','สีตา','color',{st:1}),BI(p+'.eyes.name','ชื่อสีตา'))]},
-{t:n+' · เชิงลึก',f:[L(p+'.traits','นิสัย',[BI('name','ชื่อนิสัย'),T('desc','รายละเอียด','area')],'เพิ่มนิสัย'),T(p+'.quirks','บุคลิกพิเศษ (บรรทัดละข้อ)','lines'),
-RW('1fr 1fr',BI(p+'.laugh','เสียงหัวเราะ'),T(p+'.laughNote','หมายเหตุ',null,{ph:'เช่น เวลาเขิน (ไม่บังคับ)',h:'แสดงเป็นตัวหนังสือจาง ๆ ใต้ฟองคำพูด · ถ้าไม่ได้กรอกเสียงหัวเราะ จะไม่แสดง'})),
+{t:n+' · เชิงลึก',f:[L(p+'.traits','นิสัย',[BI('name','ชื่อนิสัย'),T('desc','รายละเอียด','area')],'เพิ่มนิสัย'),T(p+'.quirks','บุคลิกพิเศษ','lines'),
+RW('1fr 1fr',BI(p+'.laugh','เสียงหัวเราะ'),T(p+'.laughNote','หมายเหตุ',null,{ph:'ใส่หมายเหตุ'})),
 RW('1fr 1fr',BI(p+'.food.like','อาหารที่ชอบ'),BI(p+'.food.dislike','อาหารที่ชอบน้อย')),
-T(p+'.history','ประวัติตัวละคร (ยาวได้)','area',{r:8})]},
+T(p+'.history','ประวัติตัวละคร','area',{r:8})]},
 {t:n+' · พลัง',f:[{t:'tabs',id:'pw-'+p,tabs:[
 {l:'ผลปีศาจ',f:[RW('1fr 1fr',T(DF+'.has','มีผลปีศาจ','chk'),T(DF+'.awakened','ตื่นพลัง','chk')),BI(DF+'.name','ชื่อผลปีศาจ'),
 T(DF+'.line','สายผลปีศาจ','sel',{o:[['','— เลือกสาย —'],['paramecia','พาราเมเซีย · Paramecia'],['zoan','โซออน · Zoan'],['logia','โลเกีย · Logia']]}),
@@ -278,35 +277,34 @@ T(p+'.powers.haki.conqueror.has','มีฮาคิราชัน','chk'),IF(T
 {l:'ความสามารถพิเศษ',f:[T(p+'.powers.special.has','มีความสามารถพิเศษ','chk'),L(p+'.powers.special.items','ความสามารถพิเศษ',IT2,'เพิ่มความสามารถ')]}]}]}]};
 const ch=(p,n)=>({t:n,f:[{t:'tabs',id:'tc-'+p,tabs:ch0(p,n).map(s=>({l:s.t.split(' · ')[1],f:s.f}))}]});
 const rel=(p,n)=>[RW('1fr 1fr',T(p+'.self','แทนตัวเองเวลาพูดกับ'+n),T(p+'.target','เรียก'+n+'ว่า')),RW('1fr 1fr',T(p+'.selfOthers','แทนตัวเองเวลาพูดกับคนอื่น'),T(p+'.others','เรียกคนอื่นว่า')),T(p+'.view','มอง'+n+'อย่างไร','area')];
-const auc=s=>[{t:'tabs',id:'auc'+s,tabs:[{l:'ข้อมูล',f:[BI('characters.'+s+'.name','ชื่อใน AU (ว่าง = ใช้ชื่อเดิม)'),BI('characters.'+s+'.role','บทบาทใน AU'),T('characters.'+s+'.image','รูปใน AU (ว่าง = ใช้รูปเดิม)'),BI('characters.'+s+'.gender','เพศ (ว่าง = ใช้ของเดิม)'),{t:'row',f:[T('characters.'+s+'.genderId','Gender (อังกฤษ)',null,{w:130,ph:'Non-binary',h:'เว้นว่าง = ใช้ของเดิม'}),T('characters.'+s+'.height','ส่วนสูง',null,{w:90,ph:'168 cm',h:'เว้นว่าง = ใช้ของเดิม'}),T('characters.'+s+'.blood','กรุ๊ปเลือด',null,{w:60,ph:'A',h:'เว้นว่าง = ใช้ของเดิม'})]},BI('characters.'+s+'.age','อายุ (ว่าง = ใช้ของเดิม)'),BI('characters.'+s+'.race','เผ่าพันธุ์ (ว่าง = ใช้ของเดิม)')]},{l:'นิสัย',f:[T('characters.'+s+'.personality','นิสัยใน AU (กดปุ่มถึงจะขึ้น · ว่าง = ใช้นิสัยของเดิม)','area',{r:4})]},{l:'รูปลักษณ์',f:[T('characters.'+s+'.appearance','รูปลักษณ์ใน AU (กดปุ่มถึงจะขึ้น · ว่าง = ใช้สีผม/ตาเดิม)','area',{r:4})]},{l:'คำอธิบาย / เพิ่มเติม',f:[T('characters.'+s+'.desc','คำอธิบายสั้น ๆ','area'),T('characters.'+s+'.info','ข้อมูลย่อยเพิ่มเติม (บรรทัดละ "หัวข้อ: ค่า")','kv')]}]}];
-const CALM_O=[['vcalm','ใจเย็นมาก · เขย่ายังไงก็ไม่โกรธ'],['','ใจเย็น · โกรธยาก'],['hot','โกรธง่าย · ลากสองทีก็โกรธแล้ว'],['touchy','โกรธง่ายสุด · แค่จิ้มก็โมโหแล้ว']];
+const auc=s=>[{t:'tabs',id:'auc'+s,tabs:[{l:'ข้อมูล',f:[BI('characters.'+s+'.name','ชื่อใน AU'),BI('characters.'+s+'.role','บทบาทใน AU'),T('characters.'+s+'.image','รูปใน AU'),BI('characters.'+s+'.gender','เพศ'),{t:'row',f:[T('characters.'+s+'.genderId','Gender (อังกฤษ)',null,{w:130,ph:'ใส่อัตลักษณ์ทางเพศ'}),T('characters.'+s+'.height','ส่วนสูง',null,{w:90,ph:'ใส่ส่วนสูง'}),T('characters.'+s+'.blood','กรุ๊ปเลือด',null,{w:60,ph:'ใส่กรุ๊ปเลือด'})]},BI('characters.'+s+'.age','อายุ'),BI('characters.'+s+'.race','เผ่าพันธุ์')]},{l:'นิสัย',f:[T('characters.'+s+'.personality','นิสัยใน AU','area',{r:4})]},{l:'รูปลักษณ์',f:[T('characters.'+s+'.appearance','รูปลักษณ์ใน AU','area',{r:4})]},{l:'คำอธิบาย / เพิ่มเติม',f:[T('characters.'+s+'.desc','คำอธิบายสั้น ๆ','area'),T('characters.'+s+'.info','ข้อมูลย่อยเพิ่มเติม (บรรทัดละ "หัวข้อ: ค่า")','kv')]}]}];
+const CALM_O=[['vcalm','ใจเย็นมาก'],['','ใจเย็น'],['hot','โกรธง่าย'],['touchy','โกรธง่ายสุด']];
 const RWE=(cols,...f)=>Object.assign(RW(cols,...f),{al:'end'});
 const chibiF=(p,nm,ot)=>{const sy=(k,rk,when)=>[{t:'box',f:[{t:'gh',l:'เมื่อ '+nm+' '+when},Object.assign(RW('1fr 1fr',T('chibi.say.'+p+'.'+k,nm+' พูดว่า','lines',{r:3}),T('chibi.say.'+p+'.'+rk,ot+' พูดว่า','lines',{r:3})),{pr:1})]}];
 return [
 {t:'gh',l:'จิบิ '+nm},
-RWE('1.15fr .65fr 1.2fr',T('chibi.'+p,'ลิงก์รูปจิบิ',null,{ph:'ลิงก์รูป',h:'หัวกลม พื้นโปร่งใส · ไม่ใส่ = ไม่แสดงจิบิ '+nm}),T('chibi.'+p+'Size','ขนาด %',null,{ph:'100',h:'100 = ขนาดเดิม · ใส่ 120 = ใหญ่ขึ้น 20% · ใช้ปรับให้จิบิแต่ละตัวขนาดเท่ากัน'}),T('chibi.'+p+'Flip','สลับซ้ายขวา','chk')),
-RW('1.6fr .8fr',T('chibi.'+p+'Calm','ระดับความใจเย็น','sel',{o:CALM_O}),T('chibi.'+p+'AngryEmoji','อีโมจิตอนโกรธ',null,{ph:'💢',h:'ว่าง = 💢'})),
-{t:'gh',l:'ตั้งความถี่การโกรธของ '+nm+' เอง (ว่าง = ตามระดับด้านบน · ใส่แล้วจะทับระดับ)'},
-{t:'row',f:[T('chibi.'+p+'ShakeN','เขย่า (ครั้ง)',null,{h:'โกรธเมื่อเขย่าสลับทิศกี่ครั้งใน 1 วินาที (ระดับเดิม: 8 / 4 / 3)'}),T('chibi.'+p+'DragN','ลาก (ครั้ง)',null,{h:'โกรธเมื่อลากกี่ครั้ง (ระดับเดิม: 7 / 2)'}),T('chibi.'+p+'DragSec','ภายใน (วิ)',null,{h:'ลากกี่ครั้งนั้น นับภายในกี่วินาที (ว่าง = 10)'}),T('chibi.'+p+'Poke','โกรธทันทีที่จิ้ม','chk')]},
-{t:'gh',l:'โอกาสที่ '+nm+' จะพูด เป็น % (ว่าง = 100 พูดทุกครั้ง · 0 = เงียบ)'},
-{t:'row',f:[T('chibi.'+p+'SayChance','ตอนถูกลาก %',null,{h:'โอกาสพูดตอน '+nm+' ถูกลาก เช่น 35 = ลาก 4 ครั้งพูดราว 1–2 ครั้ง'}),T('chibi.'+p+'AngryChance','ตอนโกรธ %',null,{h:'โอกาสพูดตอน '+nm+' โกรธ'})]},
-{t:'gh',l:'คำพูด (บรรทัดละ 1 ประโยค ระบบสุ่มเอง)'},
+RWE('1.15fr .65fr 1.2fr',T('chibi.'+p,'ลิงก์รูปจิบิ',null,{ph:'ใส่ลิงก์รูป'}),T('chibi.'+p+'Size','ขนาด %',null,{ph:'ใส่ขนาด'}),T('chibi.'+p+'Flip','สลับซ้ายขวา','chk')),
+RW('1.6fr .8fr',T('chibi.'+p+'Calm','ระดับความใจเย็น','sel',{o:CALM_O}),T('chibi.'+p+'AngryEmoji','อีโมจิตอนโกรธ',null,{ph:'ใส่อีโมจิ'})),
+{t:'gh',l:'ความถี่การโกรธของ '+nm},
+{t:'row',f:[T('chibi.'+p+'ShakeN','เขย่า (ครั้ง)',null),T('chibi.'+p+'DragN','ลาก (ครั้ง)',null),T('chibi.'+p+'DragSec','ภายใน (วิ)',null),T('chibi.'+p+'Poke','โกรธทันทีที่จิ้ม','chk')]},
+{t:'gh',l:'โอกาสที่ '+nm+' จะพูด (%)'},
+{t:'row',f:[T('chibi.'+p+'SayChance','ตอนถูกลาก %',null),T('chibi.'+p+'AngryChance','ตอนโกรธ %',null)]},
+{t:'gh',l:'คำพูด'},
 ...sy('drag','dragReact','ถูกลาก'),
-...sy('angry','angryReact','โกรธ'),
-{t:'hint',l:'เว้นว่างไว้ (ไม่พิมพ์อะไรเลย) = ตัวละครนั้นไม่พูดในตอนนั้น เช่น ตัวหนึ่งพูด อีกตัวเงียบได้'}]};
+...sy('angry','angryReact','โกรธ')]};
 const SC=[
-{t:'หน้าปก และธีม',f:[T('tag','แท็กคู่ (หัวข้อใหญ่)'),T('pageTitle','ชื่อบนแท็บเบราว์เซอร์ (ว่าง = "แท็ก | ข้อมูลคู่")'),T('tagEn','ข้อความอังกฤษใต้แท็ก'),T('tagline','คำโปรย'),T('kicker','ป้ายเล็กบนหัว'),T('banner','รูปแบนเนอร์ (ลิงก์ / Drive)'),Object.assign(L('altPair','ปุ่มคู่รอง',[T('label','ชื่อปุ่ม (ว่าง = "คู่รอง")'),T('url','ลิงก์หน้าคู่รอง (OC เดิม Canon คนอื่น · ว่าง = ไม่แสดงปุ่ม)')],'เพิ่มปุ่มคู่รอง'),{s:1}),T('driveApiKey','Google Drive API key'),BI('relations.label','ความสัมพันธ์ของคู่'),T('theme.oc','สีประจำ OC','color'),T('theme.canon','สีประจำ Canon','color'),T('theme.loud','สีจี๊ด 10% (ว่าง = ระบบเลือกให้)','color'),T('theme.tagFont','ฟอนต์แท็ก','sel',{o:[['pattaya','Pattaya'],['sriracha','Sriracha'],['charmonman','Charmonman'],['chonburi','Chonburi'],['mali','Mali']]}),T('footer','ข้อความท้ายหน้า')]},
-{t:'เพลงประจำคู่',f:[T('song.youtube','ลิงก์ YouTube'),T('song.title','ชื่อเพลง'),T('song.artist','ศิลปิน'),T('song.offset','เลื่อนเวลาเนื้อเพลง (วินาที)','num'),T('song.lyrics','เนื้อเพลง (ใส่ [00:12] นำหน้าบรรทัดเพื่อให้วิ่งตามเพลง)','area',{r:8})]},
-{t:'แกลเลอรี',f:[T('gallery.driveFolderId','ลิงก์ หรือ ID โฟลเดอร์ Drive (ไม่บังคับ ต้องใส่ API key ด้วย)'),L('gallery.items','ภาพ',[T('src','ลิงก์รูป'),T('caption','คำบรรยาย')],'เพิ่มภาพ')]},
+{t:'หน้าปก และธีม',f:[T('tag','แท็กคู่ (หัวข้อใหญ่)'),T('pageTitle','ชื่อบนแท็บเบราว์เซอร์'),T('tagEn','ข้อความอังกฤษใต้แท็ก'),T('tagline','คำโปรย'),T('kicker','ป้ายเล็กบนหัว'),T('banner','รูปแบนเนอร์ (ลิงก์ / Drive)'),Object.assign(L('altPair','ปุ่มคู่รอง',[T('label','ชื่อปุ่ม'),T('url','ลิงก์หน้าคู่รอง')],'เพิ่มปุ่มคู่รอง'),{s:1}),T('driveApiKey','Google Drive API key'),BI('relations.label','ความสัมพันธ์ของคู่'),T('theme.oc','สีประจำ OC','color'),T('theme.canon','สีประจำ Canon','color'),T('theme.loud','สีจี๊ด 10%','color'),T('theme.tagFont','ฟอนต์แท็ก','sel',{o:[['pattaya','Pattaya'],['sriracha','Sriracha'],['charmonman','Charmonman'],['chonburi','Chonburi'],['mali','Mali']]}),T('footer','ข้อความท้ายหน้า')]},
+{t:'เพลงประจำคู่',f:[T('song.youtube','ลิงก์ YouTube'),T('song.title','ชื่อเพลง'),T('song.artist','ศิลปิน'),T('song.offset','เลื่อนเวลาเนื้อเพลง (วินาที)','num'),T('song.lyrics','เนื้อเพลง','area',{r:8})]},
+{t:'แกลเลอรี',f:[T('gallery.driveFolderId','ลิงก์ หรือ ID โฟลเดอร์ Drive'),L('gallery.items','ภาพ',[T('src','ลิงก์รูป'),T('caption','คำบรรยาย')],'เพิ่มภาพ')]},
 {t:'ตัวละคร',f:[{t:'tabs',id:'chars',tabs:[{l:'💜 OC',f:ch('characters.oc','OC').f},{l:'💛 Canon',f:ch('characters.canon','Canon').f}]}]},
 {t:'ความสัมพันธ์',f:[{t:'tabs',id:'tr',tabs:[{l:'OC มอง Canon',f:rel('relations.ocToCanon','Canon')},{l:'Canon มอง OC',f:rel('relations.canonToOc','OC')}]}]},
-{t:'เรื่องราว และEnding',f:[L('story.timeline','ไทม์ไลน์',[T('when','ช่วง (เช่น ตอนที่ 1)'),BI('title','หัวข้อ'),T('text','เนื้อหา','area')],'เพิ่มเหตุการณ์'),L('story.endings','Ending',[T('tag','ป้าย (เช่น TRUE END)'),BI('title','ชื่อEnding'),T('text','เนื้อหา','area')],'เพิ่มEnding')]},
-{t:'AU และเกร็ดของคู่',f:[Object.assign(L('aus','AU',[{t:'tabs',id:'au',tabs:[{l:'ข้อมูล AU',f:[BI1('title','ชื่อ AU'),T('image','รูปปก AU'),T('setting','เซตติ้ง','area'),T('story','เรื่องราว','area',{r:6})]},{l:'OC',f:auc('oc')},{l:'Canon',f:auc('canon')},{l:'Ending',f:[L('endings','Endingของ AU',[BI('title','ชื่อ'),T('text','เนื้อหา','area')],'เพิ่มEnding')]}]}],'เพิ่ม AU'),{mv:1}),L('extras','Fact / Question / What if',[T('type','ประเภท','sel',{o:[['fact','Fact'],['qa','Question'],['whatif','What if']]}),BI('title','หัวข้อ (เช่น ถ้า OC แต่งงาน / ใครสารภาพก่อน?)'),T('image','รูปปก 1000×500 (ไม่บังคับ)'),T('text','เนื้อหา / คำตอบ (เว้นบรรทัดเพื่อขึ้นย่อหน้าใหม่)','area',{r:6})],'เพิ่มเกร็ด')]},
+{t:'เรื่องราว และEnding',f:[L('story.timeline','ไทม์ไลน์',[T('when','ช่วง'),BI('title','หัวข้อ'),T('text','เนื้อหา','area')],'เพิ่มเหตุการณ์'),L('story.endings','Ending',[T('tag','ป้าย'),BI('title','ชื่อEnding'),T('text','เนื้อหา','area')],'เพิ่มEnding')]},
+{t:'AU และเกร็ดของคู่',f:[Object.assign(L('aus','AU',[{t:'tabs',id:'au',tabs:[{l:'ข้อมูล AU',f:[BI1('title','ชื่อ AU'),T('image','รูปปก AU'),T('setting','เซตติ้ง','area'),T('story','เรื่องราว','area',{r:6})]},{l:'OC',f:auc('oc')},{l:'Canon',f:auc('canon')},{l:'Ending',f:[L('endings','Endingของ AU',[BI('title','ชื่อ'),T('text','เนื้อหา','area')],'เพิ่มEnding')]}]}],'เพิ่ม AU'),{mv:1}),L('extras','Fact / Question / What if',[T('type','ประเภท','sel',{o:[['fact','Fact'],['qa','Question'],['whatif','What if']]}),BI('title','หัวข้อ'),T('image','รูปปก 1000×500 (ไม่บังคับ)'),T('text','เนื้อหา / คำตอบ','area',{r:6})],'เพิ่มเกร็ด')]},
 {t:'ตั้งค่า',f:[{t:'tabs',id:'set',tabs:[
 {l:'สัญลักษณ์และจิบิ',f:[{t:'tabs',id:'symchibi',tabs:[{l:'สัญลักษณ์',f:[{t:'sym'}]},{l:'จิบิ',f:[
-{t:'gh',l:'การลากจิบิที่การ์ดหัวเพจ (ใช้กับจิบิทั้งสองตัว)'},
-T('chibi.dragOff','ปิดการลากจิบิ (ติ๊ก = ลากไม่ได้)','chk'),
-T('chibi.cooldown','ลากไม่ได้นานกี่วินาทีหลังโกรธ (ว่าง = 6)'),
+{t:'gh',l:'การลากจิบิ'},
+T('chibi.dragOff','ปิดการลากจิบิ','chk'),
+T('chibi.cooldown','ลากไม่ได้นานกี่วินาทีหลังโกรธ'),
 {t:'tabs',id:'cb',tabs:[{l:'💜 OC',f:chibiF('oc','OC','Canon')},{l:'💛 Canon',f:chibiF('canon','Canon','OC')}]}]}]}]},
 {l:'แทมเพลต',f:[{t:'slot',id:'st-tpl'}]},
 {l:'หน้าเว็บ',f:[{t:'slot',id:'st-web'}]}]}]}
@@ -901,12 +899,12 @@ const pb=SYMP.map(n=>'<button type="button" class="'+(!oth&&(k===n||(!ic&&n==='h
 const an=ANIM.map(x=>'<option value="'+x[0]+'" '+((o.anim||'beat')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('');
 return '<div class="sym"><span class="l">สัญลักษณ์ประจำคู่ (แทนหัวใจตรงกลาง ป้ายความสัมพันธ์ ท้ายเพจ และประกายตกแต่ง)</span>'+
 '<span class="l">รูปทรงสำเร็จรูป (เปลี่ยนสีตามธีม)</span><div class="sg">'+pb+'</div>'+
-'<div class="sg"><button type="button" class="oth'+(oth?' on':'')+'" data-sym-other="1">อื่น ๆ · วางเอง (อีโมจิ / SVG / ลิงก์รูป)</button></div>'+
-'<div class="symo" '+(oth?'':'hidden')+'><span class="l" style="margin-top:0">วางสัญลักษณ์ของคุณที่นี่</span><textarea data-p="symbol.icon" rows="2" class="code" placeholder="เช่น 🪷  ∞  ✿  path:M12 2l...  &lt;svg ...&gt;  หรือลิงก์รูป" spellcheck="false">'+(oth?esc(ic):'')+'</textarea>'+
-'<ul><li>อีโมจิ / ตัวอักษรพิเศษ (1–3 ตัว) เช่น <code>🪷</code> <code>♥</code> <code>∞</code> <code>✿</code></li><li>path ของ SVG ขนาด 24×24: <code>path:M12 2l...z</code></li><li>โค้ด SVG เต็ม: <code>&lt;svg viewBox=\'0 0 24 24\'&gt;...&lt;/svg&gt;</code></li><li>ลิงก์รูป (PNG โปร่งใสสวยสุด) หรือลิงก์ Google Drive</li></ul></div>'+
+'<div class="sg"><button type="button" class="oth'+(oth?' on':'')+'" data-sym-other="1">อื่น ๆ</button></div>'+
+'<div class="symo" '+(oth?'':'hidden')+'><span class="l" style="margin-top:0">สัญลักษณ์</span><textarea data-p="symbol.icon" rows="2" class="code" placeholder="ใส่สัญลักษณ์" spellcheck="false">'+(oth?esc(ic):'')+'</textarea>'+
+'</div>'+
 '<div class="sr"><div class="sympv" title="พรีวิวสัญลักษณ์"><span id="sympv"></span></div>'+
 '<label class="f"><span>อนิเมชัน</span><select data-p="symbol.anim">'+an+'</select></label>'+
-'<label class="f"><span>ขนาด (px · ว่าง = 26)</span><input type="number" min="12" max="80" step="1" data-p="symbol.size" placeholder="26" value="'+esc(o.size==null?'':o.size)+'"></label></div></div>'}
+'<label class="f"><span>ขนาด (px)</span><input type="number" min="12" max="80" step="1" data-p="symbol.size" placeholder="ใส่ขนาด" value="'+esc(o.size==null?'':o.size)+'"></label></div></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('.sym'))return;
 const w=b.closest('.sym'),bx=w.querySelector('.symo'),ob=w.querySelector('.oth'),ta=w.querySelector('textarea');
 if(b.dataset.sym!=null){symO();symOther=false;set('symbol.icon',b.dataset.sym);w.querySelectorAll('[data-sym]').forEach(x=>x.classList.toggle('on',x===b));ob.classList.remove('on');bx.hidden=true;ta.value=''}
@@ -932,7 +930,7 @@ if(f.t==='box')return '<div class="fbox s2"><div class="g">'+R(f.f,base)+'</div>
 if(f.t==='rw')return '<div class="rw s2'+(f.pr?' pr':'')+'" style="grid-template-columns:'+f.cols+(f.al?';align-items:'+f.al:'')+'">'+f.f.map(c=>'<div class="rc">'+R(Array.isArray(c)?c:[c],base)+'</div>').join('')+'</div>';
 if(f.t==='slot')return '<div class="s2" data-slot="'+f.id+'"></div>';
 if(f.t==='sym')return symUI();
-if(f.t==='voice')return '<div class="fbox s2"><div class="f"><span class="l">🔊 เสียงตัวละคร (ลิงก์ / Drive)</span><input data-p="'+p+'" value="'+esc(v)+'" placeholder="วางลิงก์ไฟล์เสียง MP3 / M4A" aria-label="ลิงก์ไฟล์เสียง"></div><button type="button" data-vtest="'+p+'">▶ ลองฟัง</button><div class="hint">ไฟล์ใน Drive ต้องแชร์เป็น “ทุกคนที่มีลิงก์” · ว่าง = ไม่แสดงปุ่มในการ์ดตัวละคร</div></div>';
+if(f.t==='voice')return '<div class="fbox s2"><div class="f"><span class="l">🔊 เสียงตัวละคร (ลิงก์ / Drive)</span><input data-p="'+p+'" value="'+esc(v)+'" placeholder="ใส่ลิงก์ไฟล์เสียง" aria-label="ลิงก์ไฟล์เสียง"></div><button type="button" data-vtest="'+p+'">▶ ลองฟัง</button></div>';
 if(f.t==='hint')return '<div class="hint s2">'+f.l+'</div>';
 if(f.t==='row')return '<div class="nrow s2">'+f.f.map(x=>{const q=base?base+'.'+x.k:x.k,w=get(q),c=lcl(x.l),h=esc(x.h||c.h||c.t);return x.t==='chk'?'<label class="nf chkf" title="'+h+'"><input type="checkbox" data-p="'+q+'" data-t="chk" '+(w?'checked':'')+'><span>'+c.t+'</span></label>':'<label class="nf" title="'+h+'"><span>'+c.t+'</span><input '+(x.w?'class="sm" style="width:'+x.w+'px" placeholder="'+esc(x.ph||'')+'"':'inputmode="decimal"')+' data-p="'+q+'" value="'+esc(w)+'"></label>'}).join('')+'</div>';
 if(f.t==='gh'){const c=lcl(f.l);return '<div class="gh s2"'+ttl(c)+'>'+c.t+'</div>'}
@@ -944,7 +942,7 @@ if(f.t==='area'&&p!=='song.lyrics'){const c=lcl(f.l);return '<div class="f s2 bb
 let c;
 if(f.t==='area'||f.t==='lines'||f.t==='kv')c='<textarea '+a+' data-t="'+f.t+'" rows="'+(f.r||3)+'">'+esc(toTxt(v,f.t))+'</textarea>';
 else if(f.t==='sel')c='<select '+a+'>'+f.o.map(o=>'<option value="'+o[0]+'" '+(v===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
-else if(f.t==='color'){const ok=/^#[0-9a-f]{6}$/i.test(v||'');c='<div class="col'+(f.st?' stk':'')+'"><input type="color" data-sync value="'+(ok?v:'#888888')+'" aria-label="เลือกสี"><input '+a+' data-c placeholder="#RRGGBB" value="'+esc(v)+'"></div>'}
+else if(f.t==='color'){const ok=/^#[0-9a-f]{6}$/i.test(v||'');c='<div class="col'+(f.st?' stk':'')+'"><input type="color" data-sync value="'+(ok?v:'#888888')+'" aria-label="เลือกสี"><input '+a+' data-c placeholder="ใส่รหัสสี" value="'+esc(v)+'"></div>'}
 else c='<input '+a+(f.t==='num'?' type="number" step="any" data-t="num"':'')+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+' value="'+esc(v)+'">';
 const c1=lcl(f.l);return '<label class="f'+(/^(area|lines|kv)$/.test(f.t)?' s2':'')+'"'+tt(c1,f)+'>'+(f.nl?'':'<span>'+c1.t+'</span>')+c+'</label>'}
 const IC=['🌸','🎵','🖼️','👥','🤝','📖','🪐','⚙️'],SN=['หน้าแรก','เพลง','แกลเลอรี','ตัวละคร','ความสัมพันธ์','เรื่องราว','AU','ตั้งค่า'];
@@ -959,7 +957,7 @@ return v===''||v==null?undefined:v}
 function block(){return S0+'\nwindow.SHIP_DATA = '+JSON.stringify(pdata(),null,2).replace(/<\//g,'<\\/')+';\n'+E0}
 const fx=x=>{x=x.replace(/ฮาคิราชา(?!น)/g,'ฮาคิราชัน');x=x.replace("var ch=Array.from(v).slice(0,3),fs=",()=>"var ch=(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(v),function(s){return s.segment}):Array.from(v)).slice(0,3),fs=");const pt=D.pageTitle;if(pt){x=x.replace(/document\.title\s*=\s*\(D\.tag\|\|''\)\s*\+\s*' \| ข้อมูลคู่'/,()=>'document.title='+JSON.stringify(pt).replace(/</g,'\\u003c')).replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(pt)+'</title>')}return x};
 function full(){const t=$('#tpl').value,a=t.indexOf(S0),b=t.indexOf(E0);return a<0||b<a?null:inject(mods(fx(t.slice(0,a))+block()+fx(t.slice(b+E0.length))))}
-let tm;function upd(){$('#out').value=block();pvd();const t=$('#tpl').value;$('#st').textContent=!t?'ยังไม่ได้วางเทมเพลต (คัดลอกได้เฉพาะส่วนข้อมูล)':full()?'พร้อมคัดลอกโค้ดเต็มหน้า'+(/@M:/.test(t)?' · โมดูลที่ฝัง: '+(modOn(prune(D)||{}).map(k=>MODN[k]).join(', ')||'ไม่มี'):''):'ไม่พบเครื่องหมาย SHIP-DATA ในเทมเพลต'}
+let tm;function upd(){$('#out').value=block();pvd();const t=$('#tpl').value;$('#st').textContent=!t?'ยังไม่ได้วางเทมเพลต':full()?'':'ไม่พบเครื่องหมาย SHIP-DATA ในเทมเพลต'}
 function dirty(){upd();clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('ship-draft',JSON.stringify(D))}catch(e){}},400)}
 function openTpl(){tabSel['|set']=1;render();go(7);const t=$('#tpl');t.hidden=false;tplUI(false);t.focus()}
 function msg(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
