@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YUME Maker</title>
+<title>YUME Maker</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#AC91D0">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FBF9FE;--card:#fff;--wh:#fff;--ink:color-mix(in srgb,var(--ac) 55%,#000);--mut:color-mix(in srgb,var(--ac) 85%,#fff);--ln:color-mix(in srgb,var(--ac2) 40%,#fff);--ac:#66517E;--ac2:#AC91D0;--hl:#F6DF8E;--sg:#DCE8D8;--loud:#FF7B54;--on:#fff;--soft:color-mix(in srgb,var(--ac2) 22%,#fff);--fld:var(--bg);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1187,5 +1187,127 @@ return U;
  click:[{w:'sine',f:231,g:147,d:0.09,v:0.4},{n:1,f:840,d:0.04,v:0.1}],
  add:[{w:'sine',f:455,g:812.5,d:0.14,v:0.3}]
 },true);
+</script>
+<script>
+/* ===== คลังงาน: เก็บหลายงานในเบราว์เซอร์ ===== */
+(function(){
+  const IX='yume-index',KEY=id=>'yume-p-'+id,newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  let warned=false;
+  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!warned){warned=true;alert('บันทึกไม่สำเร็จ พื้นที่เบราว์เซอร์อาจเต็ม กรุณากด "สำรองไฟล์"')}return false}};
+  let ix=read(IX),cur;
+  const bar=document.createElement('div');
+  bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;background:#fff;color:#333;border-bottom:1px solid #ddd;font-size:14px';
+  bar.innerHTML='<b>งาน:</b><select aria-label="เลือกงาน" style="max-width:220px;padding:5px"></select>'+
+   [['new','+ งานใหม่'],['ren','เปลี่ยนชื่อ'],['dup','ทำสำเนา'],['del','ลบ'],['out','สำรองไฟล์'],['in','กู้จากไฟล์']].map(x=>'<button type="button" data-k="'+x[0]+'" style="padding:5px 10px;cursor:pointer">'+x[1]+'</button>').join('')+
+   '<input type="file" accept=".json" hidden>';
+  const sel=bar.querySelector('select'),file=bar.querySelector('input');
+  const item=id=>ix.items.find(i=>i.id===id);
+  function save(){if(item(cur)&&localStorage.getItem(KEY(cur))!==JSON.stringify(D)&&write(KEY(cur),D))write('yume-t-'+cur,Date.now())}
+  function index(){ix=read(IX)||ix;return ix}
+  function list(){sel.innerHTML=ix.items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+'</option>').join('');sel.value=cur}
+  function show(data){D=merge(def(),data||{});unwrapD();symOther=false;render();dirty()}
+  function open_(id){cur=id;index().cur=id;write(IX,ix);show(read(KEY(id)));list()}
+  function add(name,data){const id=newId();if(!write(KEY(id),data))return;index().items.push({id,name});write(IX,ix);open_(id)}
+  if(!ix||!ix.items||!ix.items.length){cur=newId();ix={cur,items:[{id:cur,name:'งานแรก'}]};write(IX,ix);save()}
+  else{cur=item(ix.cur)?ix.cur:ix.items[0].id;const d=read(KEY(cur));if(d)show(d)}
+  document.body.prepend(bar);list();
+  sel.onchange=()=>{const to=sel.value;save();open_(to)};
+  bar.onclick=e=>{const k=e.target.dataset.k;if(!k)return;save();const name=item(cur).name;
+    if(k==='new'){const n=prompt('ชื่องานใหม่','งานใหม่');if(n)add(n,def())}
+    if(k==='ren'){const n=prompt('ชื่อใหม่',name);if(n){index();item(cur).name=n;write(IX,ix);list()}}
+    if(k==='dup')add(name+' (สำเนา)',D);
+    if(k==='del'&&confirm('ลบงาน "'+name+'" ถาวร?')){localStorage.removeItem(KEY(cur));write('yume-del',(read('yume-del')||[]).concat(cur));index().items=ix.items.filter(i=>i.id!==cur);write(IX,ix);if(ix.items.length)open_(ix.items[0].id);else add('งานใหม่',def())}
+    if(k==='out'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({yume:1,name,data:D})],{type:'application/json'}));a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+    if(k==='in')file.click()};
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{const o=JSON.parse(await f.text()),ws=o.works||[o];if(!o.yume||!ws.every(w=>w&&w.data))throw 0;save();let n=0;const have=new Set(ix.items.map(i=>local(i.id)).filter(Boolean).map(l=>l.h));for(const w of ws){const nm=w.name||'งานที่กู้คืน';if(!have.has(sig(nm,w.data))){add(nm,w.data);n++}}alert('กู้คืน '+n+' งาน (ข้ามงานที่เหมือนเดิม)')}catch(e){alert('ไฟล์นี้ไม่ใช่ไฟล์สำรอง')}};
+  /* ===== ซิงก์ Supabase ===== */
+  const SB='https://ounkfbmggydtjmiwmwau.supabase.co',PK='sb_publishable_-o2cvTlyHoNMuA4aOAQDDQ_rxtfRnj7';
+  const st=document.createElement('span'),lb=document.createElement('button');lb.type='button';lb.style.cssText='padding:5px 10px;cursor:pointer';bar.append(lb,st);
+  let ses=read('yume-ses'),busy=false,last=0;
+  const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
+  const sig=(n,d)=>{const t=canon([n,JSON.parse(JSON.stringify(d))]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h};
+  const local=id=>{const i=item(id),d=i&&read(KEY(id));return d?{name:i.name,data:d,h:sig(i.name,d)}:null};
+  const meta=id=>read('yume-s-'+id),mark=(id,u)=>write('yume-s-'+id,{h:local(id).h,u});
+  const ui=t=>{lb.textContent=ses?'ออกจากระบบ':'ล็อกอินเพื่อซิงก์';st.textContent=t||''};
+  async function auth(type,body){const r=await fetch(SB+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+    if(!r.ok){if(type==='refresh_token'&&r.status<500){ses=null;localStorage.removeItem('yume-ses')}throw new Error(j.msg||j.error_description||r.status)}
+    ses={a:j.access_token,r:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};write('yume-ses',ses)}
+  async function api(q,method,body){if(Date.now()>ses.exp)await auth('refresh_token',{refresh_token:ses.r});
+    const r=await fetch(SB+'/rest/v1/works'+q,{method:method||'GET',headers:{apikey:PK,Authorization:'Bearer '+ses.a,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:body&&JSON.stringify(body)});
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||r.status);return r.json()}
+  async function push(id){const l=local(id);const rows=await api('?on_conflict=user_id,id','POST',{id,name:l.name,data:l.data,updated_at:new Date().toISOString()});write('yume-s-'+id,{h:l.h,u:rows[0].updated_at})}
+  const fetch1=async id=>(await api('?id=eq.'+id+'&select=name,data,updated_at'))[0];
+  function put(id,row){const i=item(id);if(i)i.name=row.name;else ix.items.push({id,name:row.name});write(IX,ix);
+    if(id===cur){show(row.data);write(KEY(id),D)}else write(KEY(id),row.data);mark(id,row.updated_at);write('yume-t-'+id,Date.parse(row.updated_at))}
+  function drop(id){ix.items=ix.items.filter(i=>i.id!==id);localStorage.removeItem(KEY(id));localStorage.removeItem('yume-s-'+id);write(IX,ix)}
+  async function sync(){if(!ses||busy)return;busy=true;last=Date.now();ui('กำลังซิงก์…');
+    try{save();index();
+      const rem=new Map((await api('?select=id,updated_at')).map(r=>[r.id,r.updated_at]));
+      let del=read('yume-del')||[];
+      for(const id of del){const m=meta(id);if(rem.has(id)&&m&&m.u===rem.get(id)){await api('?id=eq.'+id,'DELETE');rem.delete(id)}localStorage.removeItem('yume-s-'+id)}
+      write('yume-del',(read('yume-del')||[]).filter(x=>!del.includes(x)));
+      const bare=v=>{if(v&&typeof v==='object'){const o={};for(const k in v){const x=bare(v[k]);if(x!==undefined)o[k]=x}return Object.keys(o).length?o:undefined}return v===''||v===false||v==null?undefined:v};
+      const blank=sig('งานแรก',bare(def())||{});
+      for(const i of ix.items.slice()){const l=local(i.id);if(rem.size&&!rem.has(i.id)&&!meta(i.id)&&l&&sig(l.name,bare(l.data)||{})===blank)drop(i.id)}
+      for(const id of new Set([...ix.items.map(i=>i.id),...rem.keys()])){
+        save();const m=meta(id),l=local(id),u=rem.get(id);
+        if(!l){if(u){const row=await fetch1(id);if(row)put(id,row)}continue}
+        if(!u){if(m&&m.h===l.h)drop(id);else await push(id);continue}
+        if(m&&m.u===u){if(m.h!==l.h)await push(id);continue}
+        const row=await fetch1(id);if(!row)continue;save();const now=local(id);if(!now)continue;
+        if(now.h===sig(row.name,row.data)){mark(id,row.updated_at);continue}
+        if(!m||m.h!==now.h){const c=newId();write(KEY(c),now.data);ix.items.push({id:c,name:now.name+' (ฉบับชนกัน)'});write(IX,ix);await push(c)}
+        put(id,row)}
+      if(!ix.items.length){const c=newId();write(KEY(c),def());ix.items.push({id:c,name:'งานแรก'});write(IX,ix)}
+      if(!item(cur))open_(ix.items[0].id);else{ix.cur=cur;write(IX,ix);list()}
+      ui('ซิงก์แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))
+    }catch(e){ui('ซิงก์ไม่สำเร็จ: '+e.message)}finally{busy=false}}
+  lb.onclick=async e=>{e.stopPropagation();
+    if(ses){ses=null;localStorage.removeItem('yume-ses');ui('');return}
+    const d=document.createElement('dialog');d.innerHTML='<form method="dialog" style="display:grid;gap:8px;min-width:240px"><b>ล็อกอิน</b><input name="email" type="email" placeholder="อีเมล" required><input name="password" type="password" placeholder="รหัสผ่าน" required><button value="ok">เข้าสู่ระบบ</button><button value="no" formnovalidate>ยกเลิก</button></form>';
+    document.body.append(d);d.showModal();
+    d.onclose=async()=>{const f=d.firstChild;d.remove();if(d.returnValue!=='ok')return;try{await auth('password',{email:f.email.value,password:f.password.value});await sync()}catch(er){ui('ล็อกอินไม่สำเร็จ: '+er.message)}}};
+  setInterval(()=>{if(!ses||busy)return;save();if((read('yume-del')||[]).length||ix.items.some(i=>{const m=meta(i.id),l=local(i.id);return l&&(!m||m.h!==l.h)})||Date.now()-last>60000)sync()},5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+  ui();sync();
+  /* ===== สำรองทุกงาน + สำรองอัตโนมัติ ===== */
+  const allWorks=()=>{save();return JSON.stringify({yume:2,works:ix.items.map(i=>({name:i.name,data:read(KEY(i.id))})).filter(w=>w.data)})};
+  const day=()=>new Date().toLocaleDateString('sv-SE');
+  const mkBtn=t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='padding:5px 10px;cursor:pointer';bar.append(b);return b};
+  mkBtn('สำรองทุกงาน').onclick=e=>{e.stopPropagation();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([allWorks()],{type:'application/json'}));a.download='yume-all-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  if(window.showDirectoryPicker){
+    const ab=mkBtn('ตั้งสำรองอัตโนมัติ'),note=document.createElement('span');bar.append(note);
+    let dir=null,on=false,prev='',writing=false;
+    const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('yume-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    const idb=async v=>{const d=await db();return new Promise(ok=>{const s=d.transaction('h','readwrite').objectStore('h'),q=v?s.put(v,'dir'):s.get('dir');q.onsuccess=()=>ok(q.result)})};
+    async function back(){if(!on||writing)return;const t=allWorks(),k=day()+t;if(k===prev)return;writing=true;
+      try{const f=await dir.getFileHandle('yume-auto-'+day()+'.json',{create:true}),w=await f.createWritable();await w.write(t);await w.close();prev=k;note.textContent='สำรองอัตโนมัติแล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}
+      catch(e){on=false;ab.textContent='เปิดสำรองอัตโนมัติ';note.textContent='สำรองอัตโนมัติไม่สำเร็จ'}finally{writing=false}}
+    ab.onclick=async e=>{e.stopPropagation();try{
+      if(!dir||on)dir=await showDirectoryPicker({mode:'readwrite'});
+      else if(await dir.requestPermission({mode:'readwrite'})!=='granted')return;
+      await idb(dir);on=true;prev='';ab.textContent='เปลี่ยนโฟลเดอร์สำรอง';back()}catch(e){}};
+    idb().then(async h=>{if(!h)return;dir=h;on=await h.queryPermission({mode:'readwrite'})==='granted';ab.textContent=on?'เปลี่ยนโฟลเดอร์สำรอง':'เปิดสำรองอัตโนมัติ';if(!on)note.textContent='กดเพื่อเปิดสำรองอัตโนมัติ'}).catch(()=>{});
+    setInterval(back,30000);
+  }
+  /* ===== หน้ารวมงาน ===== */
+  const css=document.createElement('style');css.textContent='.yg{width:min(760px,94vw);max-height:86vh;border:0;border-radius:14px;padding:14px;background:#fff;color:#333}.yg input{width:100%;box-sizing:border-box;padding:8px;margin:10px 0;font-size:16px}.yg .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.yg .c{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid #ddd;border-radius:10px;overflow:hidden;font-size:13px}.yg .c:focus-visible,.yg .c[aria-current]{outline:2px solid #555}.yg .c i{display:block;height:8px}.yg .c div{padding:8px;overflow-wrap:anywhere}.yg small{display:block;color:#777}.ym{position:relative}.ym>div{position:absolute;right:0;z-index:99;display:grid;gap:4px;padding:8px;background:#fff;border:1px solid #ddd;border-radius:8px;min-width:180px}';
+  document.head.append(css);
+  const txt=v=>v&&typeof v==='object'?v.th||v.en||'':v||'',hex=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#ccc';
+  function gallery(){save();index();const d=document.createElement('dialog');d.className='yg';
+    d.innerHTML='<b>งานทั้งหมด</b> <button type="button" style="float:right">ปิด</button><input type="search" placeholder="ค้นหาชื่องานหรือตัวละคร"><div class="l"></div>';
+    const l=d.querySelector('.l'),q=d.querySelector('input');
+    const rows=ix.items.map(i=>{const w=read(KEY(i.id))||{},c=w.characters||{},th=w.theme||{};return {id:i.id,name:i.name,pair:[txt((c.oc||{}).name),txt((c.canon||{}).name)].filter(Boolean).join(' × '),a:hex(th.oc),b:hex(th.canon),t:read('yume-t-'+i.id)||0}}).sort((a,b)=>b.t-a.t);
+    const draw=()=>{const k=q.value.trim().toLowerCase();l.innerHTML=rows.filter(r=>(r.name+' '+r.pair).toLowerCase().includes(k)).map(r=>'<button type="button" class="c" data-id="'+r.id+'"'+(r.id===cur?' aria-current="true"':'')+'><i style="background:linear-gradient(90deg,'+r.a+','+r.b+')"></i><div><b>'+esc(r.name)+'</b><small>'+esc(r.pair||'ยังไม่ใส่ชื่อตัวละคร')+'</small><small>'+(r.t?'แก้ล่าสุด '+new Date(r.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'')+'</small></div></button>').join('')||'ไม่พบงาน'};
+    q.oninput=draw;draw();d.onclick=e=>{const c=e.target.closest('button');if(!c)return;if(c.dataset.id){save();open_(c.dataset.id)}d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+  const gb=document.createElement('button');gb.type='button';gb.textContent='📚 งานทั้งหมด';gb.style.cssText='padding:5px 10px;cursor:pointer';gb.onclick=e=>{e.stopPropagation();gallery()};sel.after(gb);
+  const menu=document.createElement('details');menu.className='ym';menu.innerHTML='<summary style="cursor:pointer;padding:5px 10px">⋯ จัดการ</summary><div></div>';
+  const box=menu.querySelector('div');
+  [...bar.querySelectorAll(':scope>button')].forEach(b=>{if(b!==gb&&b!==lb&&b.dataset.k!=='new')box.append(b)});
+  lb.before(menu);document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false},true);
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setInterval(save,1500);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+})();
 </script>
 </body></html>
