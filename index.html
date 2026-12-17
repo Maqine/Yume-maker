@@ -1225,6 +1225,27 @@ return U;
   const SB='https://ounkfbmggydtjmiwmwau.supabase.co',PK='sb_publishable_-o2cvTlyHoNMuA4aOAQDDQ_rxtfRnj7';
   const st=document.createElement('span'),lb=document.createElement('button');lb.type='button';lb.style.cssText='padding:5px 10px;cursor:pointer';bar.append(lb,st);
   let ses=read('yume-ses'),busy=false,last=0;
+  /* ===== ซิงก์แทมเพลต: เก็บเป็นแถวพิเศษ __tpl__ ในตาราง works เดียวกัน (ไม่ต้องแก้ฐานข้อมูล) ===== */
+  const TID='__tpl__',TK='ship-tpl',TS='ship-tpl-s',TT='ship-tpl-t',TB='ship-tpl-bak';
+  const th=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+':'+h};
+  const tplLocal=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
+  const tplDirty=()=>{const v=tplLocal(),m=read(TS);return !!v&&(!m||m.h!==th(v))};
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='tpl'){try{localStorage.setItem(TT,String(Date.now()))}catch(_){}}});
+  function tplApply(v,u){const tp=document.querySelector('#tpl');if(!tp)return;tp.value=v;tp.dispatchEvent(new Event('input',{bubbles:true}));try{localStorage.setItem(TT,String(Date.parse(u)||Date.now()))}catch(_){}write(TS,{h:th(v),u});if(typeof tplUI==='function')tplUI(true)}
+  async function tplPush(v){const rows=await api('?on_conflict=user_id,id','POST',{id:TID,name:'__template__',data:{tpl:v},updated_at:new Date().toISOString()});write(TS,{h:th(v),u:rows[0].updated_at})}
+  async function syncTpl(rem){
+    const v=tplLocal(),m=read(TS),u=rem.get(TID);
+    if(!u){if(v)await tplPush(v);return}
+    if(m&&m.u===u){if(v&&m.h!==th(v))await tplPush(v);return}
+    const row=(await api('?id=eq.'+TID+'&select=data,updated_at'))[0];
+    const rv=row&&row.data&&typeof row.data.tpl==='string'?row.data.tpl:'';
+    if(!rv){if(v)await tplPush(v);return}
+    if(v===rv){write(TS,{h:th(v),u:row.updated_at});return}
+    if(!v){tplApply(rv,row.updated_at);return}
+    const localEdited=!m||m.h!==th(v);
+    if(localEdited&&(+localStorage.getItem(TT)||0)>Date.parse(row.updated_at)){try{localStorage.setItem(TB,rv)}catch(_){}await tplPush(v)}
+    else{try{localStorage.setItem(TB,v)}catch(_){}tplApply(rv,row.updated_at)}
+  }
   const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
   const sig=(n,d)=>{const t=canon([n,JSON.parse(JSON.stringify(d))]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h};
   const local=id=>{const i=item(id),d=i&&read(KEY(id));return d?{name:i.name,data:d,h:sig(i.name,d)}:null};
@@ -1243,7 +1264,7 @@ return U;
   function drop(id){ix.items=ix.items.filter(i=>i.id!==id);localStorage.removeItem(KEY(id));localStorage.removeItem('yume-s-'+id);write(IX,ix)}
   async function sync(){if(!ses||busy)return;busy=true;last=Date.now();ui('กำลังซิงก์…');
     try{save();index();
-      const rem=new Map((await api('?select=id,updated_at')).map(r=>[r.id,r.updated_at]));
+      const remAll=new Map((await api('?select=id,updated_at')).map(r=>[r.id,r.updated_at]));const rem=new Map(remAll);rem.delete(TID);
       let del=read('yume-del')||[];
       for(const id of del){const m=meta(id);if(rem.has(id)&&m&&m.u===rem.get(id)){await api('?id=eq.'+id,'DELETE');rem.delete(id)}localStorage.removeItem('yume-s-'+id)}
       write('yume-del',(read('yume-del')||[]).filter(x=>!del.includes(x)));
@@ -1261,14 +1282,14 @@ return U;
         put(id,row)}
       if(!ix.items.length){const c=newId();write(KEY(c),def());ix.items.push({id:c,name:'งานแรก'});write(IX,ix)}
       if(!item(cur))open_(ix.items[0].id);else{ix.cur=cur;write(IX,ix);list()}
-      ui('ซิงก์แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))
+      let te='';try{await syncTpl(remAll)}catch(e){te=' (แทมเพลตยังไม่ซิงก์: '+e.message+')'}ui('ซิงก์แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+te)
     }catch(e){ui('ซิงก์ไม่สำเร็จ: '+e.message)}finally{busy=false}}
   lb.onclick=async e=>{e.stopPropagation();
     if(ses){ses=null;localStorage.removeItem('yume-ses');ui('');return}
     const d=document.createElement('dialog');d.innerHTML='<form method="dialog" style="display:grid;gap:8px;min-width:240px"><b>ล็อกอิน</b><input name="email" type="email" placeholder="อีเมล" required><input name="password" type="password" placeholder="รหัสผ่าน" required><button value="ok">เข้าสู่ระบบ</button><button value="no" formnovalidate>ยกเลิก</button></form>';
     document.body.append(d);d.showModal();
     d.onclose=async()=>{const f=d.firstChild;d.remove();if(d.returnValue!=='ok')return;try{await auth('password',{email:f.email.value,password:f.password.value});await sync()}catch(er){ui('ล็อกอินไม่สำเร็จ: '+er.message)}}};
-  setInterval(()=>{if(!ses||busy)return;save();if((read('yume-del')||[]).length||ix.items.some(i=>{const m=meta(i.id),l=local(i.id);return l&&(!m||m.h!==l.h)})||Date.now()-last>60000)sync()},5000);
+  setInterval(()=>{if(!ses||busy)return;save();if((read('yume-del')||[]).length||tplDirty()||ix.items.some(i=>{const m=meta(i.id),l=local(i.id);return l&&(!m||m.h!==l.h)})||Date.now()-last>60000)sync()},5000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
   ui();sync();
   /* ===== สำรองทุกงาน + สำรองอัตโนมัติ ===== */
