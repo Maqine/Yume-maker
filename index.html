@@ -1305,13 +1305,14 @@ return U;
   const css=document.createElement('style');css.textContent='.yg{width:min(760px,94vw);max-height:86vh;border:0;border-radius:14px;padding:14px;background:#fff;color:#333}.yg input{width:100%;box-sizing:border-box;padding:8px;margin:10px 0;font-size:16px}.yg .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.yg .c{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid #ddd;border-radius:10px;overflow:hidden;font-size:13px}.yg .c:focus-visible,.yg .c[aria-current]{outline:2px solid #555}.yg .c i{display:block;height:8px}.yg .c div{padding:8px;overflow-wrap:anywhere}.yg small{display:block;color:#777}.ym{position:relative}.ym>div{position:absolute;right:0;z-index:99;display:grid;gap:4px;padding:8px;background:#fff;border:1px solid #ddd;border-radius:8px;min-width:180px}';
   document.head.append(css);
   const txt=v=>v&&typeof v==='object'?v.th||v.en||'':v||'',hex=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#ccc';
+  const pic=(v,w)=>{v=String(txt(v)||'').trim().split(/\s+/)[0];if(!v)return '';const m=v.match(/\/d\/([\w-]{20,})/)||v.match(/[?&]id=([\w-]{20,})/)||(/^[\w-]{25,}$/.test(v)?[0,v]:null);if(m)return 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w'+w;return /^(https?:\/\/|data:image\/)/i.test(v)?v:''};
   function gallery(){save();index();const d=document.createElement('dialog');d.className='yg';
     d.innerHTML='<div class="yh2"><b>งานทั้งหมด</b><span class="yn"></span><button type="button" class="yx" aria-label="ปิด">ปิด</button></div><input type="search" placeholder="ค้นหาชื่องานหรือตัวละคร"><div class="l"></div>';
     const l=d.querySelector('.l'),q=d.querySelector('input');
-    const rows=ix.items.map(i=>{const w=read(KEY(i.id))||{},c=w.characters||{},th=w.theme||{};return {id:i.id,name:i.name,na:txt((c.oc||{}).name),nb:txt((c.canon||{}).name),pair:[txt((c.oc||{}).name),txt((c.canon||{}).name)].filter(Boolean).join(' × '),a:hex(th.oc),b:hex(th.canon),t:read('yume-t-'+i.id)||0}}).sort((a,b)=>b.t-a.t);
-    const ini=s=>Array.from((s||'').trim())[0]||'?';
+    const rows=ix.items.map(i=>{const w=read(KEY(i.id))||{},c=w.characters||{},th=w.theme||{};return {id:i.id,name:i.name,na:txt((c.oc||{}).name),nb:txt((c.canon||{}).name),pair:[txt((c.oc||{}).name),txt((c.canon||{}).name)].filter(Boolean).join(' × '),a:hex(th.oc),b:hex(th.canon),bn:pic(w.banner,480),ia:pic((c.oc||{}).image,160),ib:pic((c.canon||{}).image,160),t:read('yume-t-'+i.id)||0}}).sort((a,b)=>b.t-a.t);
+    const ini=s=>Array.from((s||'').trim())[0]||'?',im=(u,c)=>'<img'+(c?' class="'+c+'"':'')+' alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(u)+'" onerror="this.remove()">';
     const draw=()=>{const k=q.value.trim().toLowerCase(),f=rows.filter(r=>(r.name+' '+r.pair).toLowerCase().includes(k));d.querySelector('.yn').textContent=f.length+' เรื่อง';
-      l.innerHTML=f.map(r=>'<button type="button" class="c" data-id="'+r.id+'"'+(r.id===cur?' aria-current="true"':'')+' style="--a:'+r.a+';--b:'+r.b+'"><span class="cv">'+(r.id===cur?'<em class="now">กำลังแก้</em>':'')+'<span class="av">'+esc(ini(r.na))+'</span><span class="av">'+esc(ini(r.nb))+'</span></span><div class="ct"><b>'+esc(r.name)+'</b><small class="pr">'+esc(r.pair||'ยังไม่ใส่ชื่อตัวละคร')+'</small><small class="dt">'+(r.t?new Date(r.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'ยังไม่เคยแก้')+'</small></div></button>').join('')||'<p class="em">ไม่พบงาน</p>'};
+      l.innerHTML=f.map(r=>'<button type="button" class="c" data-id="'+r.id+'"'+(r.id===cur?' aria-current="true"':'')+' style="--a:'+r.a+';--b:'+r.b+'"><span class="cv">'+(r.bn?im(r.bn,'bn'):'')+(r.id===cur?'<em class="now">กำลังแก้</em>':'')+'<span class="av">'+esc(ini(r.na))+(r.ia?im(r.ia,''):'')+'</span><span class="av">'+esc(ini(r.nb))+(r.ib?im(r.ib,''):'')+'</span></span><div class="ct"><b>'+esc(r.name)+'</b><small class="pr">'+esc(r.pair||'ยังไม่ใส่ชื่อตัวละคร')+'</small><small class="dt">'+(r.t?new Date(r.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'ยังไม่เคยแก้')+'</small></div></button>').join('')||'<p class="em">ไม่พบงาน</p>'};
     q.oninput=draw;draw();d.onclick=e=>{const c=e.target.closest('button');if(!c)return;if(c.dataset.id){save();open_(c.dataset.id)}d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
   const gb=document.createElement('button');gb.type='button';gb.textContent='📚 งานทั้งหมด';gb.style.cssText='padding:5px 10px;cursor:pointer';gb.onclick=e=>{e.stopPropagation();gallery()};sel.after(gb);
   const menu=document.createElement('details');menu.className='ym';menu.innerHTML='<summary style="cursor:pointer;padding:5px 10px">⋯ จัดการ</summary><div></div>';
@@ -1389,23 +1390,25 @@ dialog.yg::backdrop{background:rgba(40,25,60,.45);backdrop-filter:blur(3px)}
 .yg .yx{padding:2px 14px;font-size:13px}
 .yg input[type=search]{width:100%;margin:12px 0 16px;padding:10px 16px;font-size:15px;border:1.5px solid var(--ln);border-radius:99px;background:var(--card);color:var(--ink)}
 .yg input[type=search]:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 75%,transparent)}
-.yg .l{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.yg .l{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
 .yg .em{grid-column:1/-1;text-align:center;color:var(--mut);padding:24px 0;margin:0}
-dialog.yg .c{position:relative;display:flex;flex-direction:column;text-align:left;border:2px solid var(--ln)!important;border-radius:20px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 4px 0 color-mix(in srgb,var(--ac2) 22%,transparent);transition:transform .15s,box-shadow .15s,border-color .15s}
+dialog.yg .c{position:relative;display:flex;flex-direction:column;text-align:left;border:2px solid var(--ln)!important;border-radius:14px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 3px 0 color-mix(in srgb,var(--ac2) 22%,transparent);transition:transform .15s,box-shadow .15s,border-color .15s}
 dialog.yg .c:hover{transform:translateY(-3px);border-color:var(--ac2)!important;box-shadow:0 8px 0 color-mix(in srgb,var(--ac2) 30%,transparent)}
 dialog.yg .c:active{transform:translateY(0);box-shadow:0 2px 0 color-mix(in srgb,var(--ac2) 22%,transparent)}
 dialog.yg .c[aria-current]{border-color:var(--ac)!important;outline:none}
 dialog.yg .c:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
-.yg .cv{position:relative;display:block;height:74px;background:radial-gradient(circle at 18% 20%,rgba(255,255,255,.55) 0 22%,transparent 23%),radial-gradient(circle at 88% 85%,rgba(255,255,255,.35) 0 26%,transparent 27%),linear-gradient(135deg,color-mix(in srgb,var(--a) 78%,#fff),color-mix(in srgb,var(--b) 78%,#fff))}
-.yg .av{position:absolute;bottom:-18px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--ac);background:var(--card);border:3px solid var(--a);box-shadow:0 2px 0 rgba(0,0,0,.08)}
-.yg .av:nth-of-type(1){left:14px}
-.yg .av:nth-of-type(2){left:44px;border-color:var(--b)}
-.yg .now{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;background:var(--hl);color:#4a3b0c}
-dialog.yg .c .ct{padding:26px 14px 14px;display:flex;flex-direction:column;gap:2px}
-.yg .ct b{font-size:15px;line-height:1.35;color:var(--ink)}
-.yg .ct .pr{color:var(--ac);font-weight:600;font-size:12.5px}
-.yg .ct .dt{display:inline-block;align-self:flex-start;margin-top:8px;padding:1px 10px;border-radius:99px;background:var(--soft);color:var(--mut);font-size:11.5px}
-@media(max-width:520px){dialog.yg{padding:14px}.yg .l{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.yg .cv{height:56px}.yg .av{width:36px;height:36px;font-size:15px;bottom:-16px}.yg .av:nth-of-type(1){left:10px}.yg .av:nth-of-type(2){left:34px}dialog.yg .c .ct{padding:22px 10px 12px}.yg .ct b{font-size:14px}}
+.yg .cv{position:relative;display:block;aspect-ratio:16/9;overflow:visible;background:radial-gradient(circle at 18% 20%,rgba(255,255,255,.55) 0 22%,transparent 23%),radial-gradient(circle at 88% 85%,rgba(255,255,255,.35) 0 26%,transparent 27%),linear-gradient(135deg,color-mix(in srgb,var(--a) 78%,#fff),color-mix(in srgb,var(--b) 78%,#fff))}
+.yg .cv .bn{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yg .av{position:absolute;z-index:1;bottom:-15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:14px;color:var(--ac);background:var(--card);border:2.5px solid var(--a);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.yg .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;background:var(--card)}
+.yg .av:nth-of-type(1){left:10px}
+.yg .av:nth-of-type(2){left:34px;border-color:var(--b)}
+.yg .now{position:absolute;z-index:1;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:700;padding:0 8px;border-radius:99px;background:var(--hl);color:#4a3b0c}
+dialog.yg .c .ct{padding:20px 10px 10px;display:flex;flex-direction:column;gap:1px}
+.yg .ct b{font-size:13px;line-height:1.3;color:var(--ink)}
+.yg .ct .pr{color:var(--ac);font-weight:600;font-size:11.5px;line-height:1.35}
+.yg .ct .dt{display:inline-block;align-self:flex-start;margin-top:6px;padding:0 8px;border-radius:99px;background:var(--soft);color:var(--mut);font-size:10.5px}
+@media(max-width:520px){dialog.yg{padding:14px}.yg .l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yg .av{width:30px;height:30px;font-size:13px;bottom:-13px}.yg .av:nth-of-type(2){left:30px}dialog.yg .c .ct{padding:18px 8px 8px}.yg .ct b{font-size:12.5px}}
 </style>
 <script>
 (function(){
